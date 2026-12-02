@@ -20,8 +20,8 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
     {
         private readonly OutpostDbContext _db;
         private readonly IPasswordHasher<UserRow> _passwordHasher;
-        private readonly UserService _userService;
-        public AdminUsersController(OutpostDbContext db, IPasswordHasher<UserRow> passwordHasher, UserService userService)
+        private readonly IUserService _userService;
+        public AdminUsersController(OutpostDbContext db, IPasswordHasher<UserRow> passwordHasher, IUserService userService)
         {
             _db = db;
             _passwordHasher = passwordHasher;
@@ -40,7 +40,7 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
         [HttpGet("{id:int}")]
         public async Task<ActionResult<AdminUserDto>> GetById([FromRoute] int id)
         {
-            AdminUserDto? adminUser= await FindUserAsync(id);
+            AdminUserDto? adminUser = await _userService.FindUserAsync(id);
 
 
             if (adminUser == null)
@@ -50,23 +50,23 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             return Ok(adminUser);
         }
 
-        private async Task<AdminUserDto?> FindUserAsync(int id)
-        {
-            AdminUserDto? adminUser = await (
-                            from user in _db.Users
-                            join role in _db.Roles on user.RoleId equals role.RoleId
-                            where user.UserId == id
-                            select new AdminUserDto
-                            {
-                                Id = user.UserId,
-                                Username = user.Username,
-                                RoleId = role.RoleId,
-                                Role = role.RoleName,
-                                ArchivedAtUtc = user.ArchivedAtUtc,
-                            }).FirstOrDefaultAsync();
-            return adminUser;
+        //private async Task<AdminUserDto?> FindUserAsync(int id)
+        //{
+        //    AdminUserDto? adminUser = await (
+        //                    from user in _db.Users
+        //                    join role in _db.Roles on user.RoleId equals role.RoleId
+        //                    where user.UserId == id
+        //                    select new AdminUserDto
+        //                    {
+        //                        Id = user.UserId,
+        //                        Username = user.Username,
+        //                        RoleId = role.RoleId,
+        //                        Role = role.RoleName,
+        //                        ArchivedAtUtc = user.ArchivedAtUtc,
+        //                    }).FirstOrDefaultAsync();
+        //    return adminUser;
 
-        }
+        //}
 
         [HttpPost]
         public async Task<ActionResult<AdminUserDto>> Create(CreateUserRequest request)
@@ -99,7 +99,7 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             {
                 return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
             }
-            AdminUserDto? created = await FindUserAsync(user.UserId);
+            AdminUserDto? created = await _userService.FindUserAsync(user.UserId);
             return CreatedAtAction(nameof(GetById), new { id = user.UserId }, created);
 
         }
@@ -134,7 +134,7 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             {
                 return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
             }
-            return Ok(await FindUserAsync(id)) ;
+            return Ok(await _userService.FindUserAsync(id)) ;
 
 
         }

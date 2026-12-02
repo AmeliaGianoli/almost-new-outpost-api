@@ -1,16 +1,18 @@
-﻿using AlmostNewOutpost.Api.Models.Responses;
-using AlmostNewOutpost.Api.Models.Entities;
-
+﻿using AlmostNewOutpost.Api.Models.Entities;
+using AlmostNewOutpost.Api.Models.Responses;
+using AlmostNewOutpost.Api.Models.Rows;
 using AlmostNewOutpost.Api.Repositories;
 
 namespace AlmostNewOutpost.Api.Services
 {
-    public class UserService
+    public class UserService : IUserService
     {
         private readonly IUserAdminRepository _users;
-        public UserService(IUserAdminRepository users)
+        private readonly IUserRepository _user;
+        public UserService(IUserAdminRepository users, IUserRepository userRepository)
         {
             _users = users;
+            _user = userRepository;
         }
 
         public async Task<List<AdminUserDto>> GetAllAsync(bool includeArchived)
@@ -49,6 +51,13 @@ namespace AlmostNewOutpost.Api.Services
             await _users.SaveChangesAsync();
             return UserOperationStatus.Success;
         }
+
+
+        public async Task<AdminUserDto?> FindUserAsync(int id)
+        {
+            return await _user.FindUserAsync(id);
+        }
+      
 
     }
 }

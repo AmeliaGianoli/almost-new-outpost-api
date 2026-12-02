@@ -1,3 +1,4 @@
+using AlmostNewOutpost.Api.Models.Responses;
 using AlmostNewOutpost.Api.Models.Rows;
 
 namespace AlmostNewOutpost.Api.Repositories;
@@ -9,7 +10,8 @@ public interface IUserRepository
 {
     /// <summary>sp_GetUserByUsername. Includes the password hash. Null if no such user.</summary>
     Task<UserRow?> GetByUsernameAsync(string username);
+    Task<UserSummaryRow?> GetByIdAsync(int userId);
 
     /// <summary>sp_GetUserById. No password hash. Null if no such user.</summary>
-    Task<UserSummaryRow?> GetByIdAsync(int userId);
+    Task<AdminUserDto?> FindUserAsync(int id);
 }

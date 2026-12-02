@@ -1,4 +1,5 @@
 using AlmostNewOutpost.Api.Data;
+using AlmostNewOutpost.Api.Models.Responses;
 using AlmostNewOutpost.Api.Models.Rows;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,5 +36,23 @@ public class UserRepository : IUserRepository
             .ToListAsync();
 
         return rows.FirstOrDefault();
+    }
+
+    public async Task<AdminUserDto?> FindUserAsync(int id)
+    {
+        AdminUserDto? adminUser = await (
+                        from user in _db.Users
+                        join role in _db.Roles on user.RoleId equals role.RoleId
+                        where user.UserId == id
+                        select new AdminUserDto
+                        {
+                            Id = user.UserId,
+                            Username = user.Username,
+                            RoleId = role.RoleId,
+                            Role = role.RoleName,
+                            ArchivedAtUtc = user.ArchivedAtUtc,
+                        }).FirstOrDefaultAsync();
+        return adminUser;
+
     }
 }
