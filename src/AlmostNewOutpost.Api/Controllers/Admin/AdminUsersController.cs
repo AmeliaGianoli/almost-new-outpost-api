@@ -50,23 +50,7 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             return Ok(adminUser);
         }
 
-        //private async Task<AdminUserDto?> FindUserAsync(int id)
-        //{
-        //    AdminUserDto? adminUser = await (
-        //                    from user in _db.Users
-        //                    join role in _db.Roles on user.RoleId equals role.RoleId
-        //                    where user.UserId == id
-        //                    select new AdminUserDto
-        //                    {
-        //                        Id = user.UserId,
-        //                        Username = user.Username,
-        //                        RoleId = role.RoleId,
-        //                        Role = role.RoleName,
-        //                        ArchivedAtUtc = user.ArchivedAtUtc,
-        //                    }).FirstOrDefaultAsync();
-        //    return adminUser;
-
-        //}
+ 
 
         [HttpPost]
         public async Task<ActionResult<AdminUserDto>> Create(CreateUserRequest request)
@@ -79,13 +63,13 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
                 return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
             }
 
-            int? roleId = request.RoleId;
-            bool RoleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
-            if (!RoleIdExist)
-            {
-                ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
-                return ValidationProblem(ModelState);
-            }
+            //int? roleId = request.RoleId;
+            //bool RoleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
+            //if (!RoleIdExist)
+            //{
+            //    ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
+            //    return ValidationProblem(ModelState);
+            //}
 
             string passwordHash = _passwordHasher.HashPassword(new UserRow(), request.Password);
             User user = new User { Username = username, PasswordHash = passwordHash, RoleId = request.RoleId!.Value };

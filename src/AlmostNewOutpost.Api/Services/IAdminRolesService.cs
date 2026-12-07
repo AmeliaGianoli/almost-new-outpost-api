@@ -5,5 +5,6 @@ namespace AlmostNewOutpost.Api.Services
     public interface IAdminRolesService
     {
         Task<List<RoleDto>> GetAll();
+        Task<RoleDto?> FindByIdAsync(int roleId);
     }
 }

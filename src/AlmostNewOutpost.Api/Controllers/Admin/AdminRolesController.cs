@@ -32,5 +32,16 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             return Ok(roles);
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<RoleDto>> GetById([FromRoute] int id)
+        {
+            RoleDto? role = await _roles.FindByIdAsync(id);
+            if (role == null)
+            {
+                return Problem(title: "Role not found.", statusCode: StatusCodes.Status404NotFound);
+            }
+            return Ok(role);
+        }
+
     }
 }

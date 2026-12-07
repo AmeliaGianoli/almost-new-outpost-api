@@ -1,7 +1,11 @@
 ﻿using AlmostNewOutpost.Api.Models.Entities;
+using AlmostNewOutpost.Api.Models.Requests;
 using AlmostNewOutpost.Api.Models.Responses;
 using AlmostNewOutpost.Api.Models.Rows;
 using AlmostNewOutpost.Api.Repositories;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AlmostNewOutpost.Api.Services
 {
@@ -9,10 +13,12 @@ namespace AlmostNewOutpost.Api.Services
     {
         private readonly IUserAdminRepository _users;
         private readonly IUserRepository _user;
-        public UserService(IUserAdminRepository users, IUserRepository userRepository)
+        private readonly IAdminRolesRepository _roles;
+        public UserService(IUserAdminRepository users, IUserRepository userRepository, IAdminRolesRepository roles)
         {
             _users = users;
             _user = userRepository;
+            _roles = roles;
         }
 
         public async Task<List<AdminUserDto>> GetAllAsync(bool includeArchived)
@@ -57,7 +63,16 @@ namespace AlmostNewOutpost.Api.Services
         {
             return await _user.FindUserAsync(id);
         }
-      
 
+        //public async Task<AdminUserDto> CreateUserAsync(CreateUserRequest request)
+        //{
+            //int? roleId = request.RoleId;
+            //bool RoleIdExist = await _roles.RoleIdExistsAsync(roleId);
+            //if (!RoleIdExist)
+            //{
+                //throw new InvalidOperationException("Choose a role that exists.");
+            //}
+
+        //}
     }
 }

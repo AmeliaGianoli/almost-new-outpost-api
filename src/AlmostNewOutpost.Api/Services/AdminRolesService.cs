@@ -1,4 +1,5 @@
-﻿using AlmostNewOutpost.Api.Models.Responses;
+﻿using AlmostNewOutpost.Api.Models.Entities;
+using AlmostNewOutpost.Api.Models.Responses;
 using AlmostNewOutpost.Api.Repositories;
 
 namespace AlmostNewOutpost.Api.Services
@@ -13,6 +14,11 @@ namespace AlmostNewOutpost.Api.Services
         public async Task<List<RoleDto>> GetAll()
         {
             return await _roles.GetAll();
+        }
+
+        public async Task<RoleDto?> FindByIdAsync(int roleId)
+        {
+            return await _roles.FindByIdAsync(roleId);
         }
     }
 }
