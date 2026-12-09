@@ -7,6 +7,8 @@ namespace AlmostNewOutpost.Api.Repositories
         Task<List<AdminUserDto>> GetAllAsync(bool includeArchived);
         Task<User?> FindByIdAsync(int userId);
         Task SaveChangesAsync();
+        Task<List<AdminUserDto>> GetByRoleAsync(int roleId);
+
 
     }
 }

@@ -64,14 +64,26 @@ namespace AlmostNewOutpost.Api.Services
             return await _user.FindUserAsync(id);
         }
 
+        public async Task<List<AdminUserDto>> GetByRoleAsync(int roleId)
+        {
+            RoleDto? roleExists = await _roles.FindByIdAsync(roleId);
+            if (roleExists == null)
+            {
+                return null;
+            }
+            
+            
+        return await _users.GetByRoleAsync(roleId);
+        }
+
         //public async Task<AdminUserDto> CreateUserAsync(CreateUserRequest request)
         //{
-            //int? roleId = request.RoleId;
-            //bool RoleIdExist = await _roles.RoleIdExistsAsync(roleId);
-            //if (!RoleIdExist)
-            //{
-                //throw new InvalidOperationException("Choose a role that exists.");
-            //}
+        //int? roleId = request.RoleId;
+        //bool RoleIdExist = await _roles.RoleIdExistsAsync(roleId);
+        //if (!RoleIdExist)
+        //{
+        //throw new InvalidOperationException("Choose a role that exists.");
+        //}
 
         //}
     }

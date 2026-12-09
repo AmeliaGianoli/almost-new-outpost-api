@@ -50,7 +50,18 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             return Ok(adminUser);
         }
 
- 
+        [HttpGet("role/{roleId:int}/users")]
+        public async Task<ActionResult<List<AdminUserDto>>> GetByRole([FromRoute] int roleId)
+        {
+            
+            List<AdminUserDto> users = await _userService.GetByRoleAsync(roleId);
+            if (users == null)
+            {
+                return Problem(title: "Role not found.", statusCode: StatusCodes.Status404NotFound);
+            }
+            
+            return Ok(users);
+        }
 
         [HttpPost]
         public async Task<ActionResult<AdminUserDto>> Create(CreateUserRequest request)
@@ -63,13 +74,13 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
                 return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
             }
 
-            //int? roleId = request.RoleId;
-            //bool RoleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
-            //if (!RoleIdExist)
-            //{
-            //    ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
-            //    return ValidationProblem(ModelState);
-            //}
+            int? roleId = request.RoleId;
+            bool RoleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
+            if (!RoleIdExist)
+            {
+                ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
+                return ValidationProblem(ModelState);
+            }
 
             string passwordHash = _passwordHasher.HashPassword(new UserRow(), request.Password);
             User user = new User { Username = username, PasswordHash = passwordHash, RoleId = request.RoleId!.Value };

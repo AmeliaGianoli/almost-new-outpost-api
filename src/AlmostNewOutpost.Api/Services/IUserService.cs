@@ -12,5 +12,7 @@ namespace AlmostNewOutpost.Api.Services
         Task<UserOperationStatus> RestoreAsync(int userId);
         Task<AdminUserDto?> FindUserAsync(int id);
         //Task<AdminUserDto> CreateUserAsync(CreateUserRequest request);
+
+        Task<List<AdminUserDto>> GetByRoleAsync(int roleId);
     }
 }
