@@ -6,5 +6,6 @@ namespace AlmostNewOutpost.Api.Services
     {
         Task<List<RoleDto>> GetAll();
         Task<RoleDto?> FindByIdAsync(int roleId);
+        Task<List<AdminUserDto>> GetByRoleAsync(int roleId);
     }
 }

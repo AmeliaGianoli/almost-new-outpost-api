@@ -3,9 +3,11 @@
     public enum UserOperationStatus
     {
         Success,
+        UsernameTaken,
+        RoleNotFound,
         NotFound,
         AlreadyArchived,
-        NotArchived
+        NotArchived,
     }
 
 }

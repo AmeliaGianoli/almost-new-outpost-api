@@ -34,10 +34,5 @@ namespace AlmostNewOutpost.Api.Repositories
             return adminRole;
         }
 
-        //public async Task<bool> RoleIdExistsAsync(int? roleId)
-        //{
-        //    return await _db.Roles.AnyAsync(role => role.RoleId == roleId);
-        //}
-
     }
 }

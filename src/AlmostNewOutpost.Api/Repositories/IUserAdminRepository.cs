@@ -8,7 +8,9 @@ namespace AlmostNewOutpost.Api.Repositories
         Task<User?> FindByIdAsync(int userId);
         Task SaveChangesAsync();
         Task<List<AdminUserDto>> GetByRoleAsync(int roleId);
-
+        Task<bool> IsUsernameTakenAsync(string username, int? excludeUserId = null);
+        Task AddAsync(User user);
+        Task<AdminUserDto?> FindByUsernameAsync(string username);
 
     }
 }

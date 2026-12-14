@@ -1,13 +1,7 @@
-﻿using AlmostNewOutpost.Api.Data;
-using AlmostNewOutpost.Api.Models.Entities;
-using AlmostNewOutpost.Api.Models.Requests;
+﻿using AlmostNewOutpost.Api.Models.Requests;
 using AlmostNewOutpost.Api.Models.Responses;
-using AlmostNewOutpost.Api.Models.Rows;
 using AlmostNewOutpost.Api.Services;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Data;
 
 namespace AlmostNewOutpost.Api.Controllers.Admin
 {
@@ -18,18 +12,14 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
     [Route("api/admin/users")]
     public class AdminUsersController : ControllerBase
     {
-        private readonly OutpostDbContext _db;
-        private readonly IPasswordHasher<UserRow> _passwordHasher;
         private readonly IUserService _userService;
-        public AdminUsersController(OutpostDbContext db, IPasswordHasher<UserRow> passwordHasher, IUserService userService)
+        public AdminUsersController(IUserService userService)
         {
-            _db = db;
-            _passwordHasher = passwordHasher;
+
             _userService = userService;
         }
 
         
-
         [HttpGet]
         public async Task<ActionResult<List<AdminUserDto>>> GetAll([FromQuery] bool includeArchived = false)
         {
@@ -50,88 +40,55 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
             return Ok(adminUser);
         }
 
-        [HttpGet("role/{roleId:int}/users")]
-        public async Task<ActionResult<List<AdminUserDto>>> GetByRole([FromRoute] int roleId)
-        {
-            
-            List<AdminUserDto> users = await _userService.GetByRoleAsync(roleId);
-            if (users == null)
-            {
-                return Problem(title: "Role not found.", statusCode: StatusCodes.Status404NotFound);
-            }
-            
-            return Ok(users);
-        }
 
         [HttpPost]
         public async Task<ActionResult<AdminUserDto>> Create(CreateUserRequest request)
         {
-            string username = request.Username.Trim();
+            UserOperationStatus status = await _userService.CreateUserAsync(request);
 
-            bool usernameTaken = await _db.Users.AnyAsync(user => user.Username == username);
-            if (usernameTaken)
+            if (status != UserOperationStatus.Success)
             {
-                return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
+                return MapStatusToResponse(status);
             }
 
-            int? roleId = request.RoleId;
-            bool RoleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
-            if (!RoleIdExist)
+            AdminUserDto? created = await _userService.FindUserByUsernameAsync(request.Username.Trim());
+
+            if (created == null)
             {
-                ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
-                return ValidationProblem(ModelState);
+                return Problem(
+                    title: "The user was created, but could not be retrieved.",
+                    statusCode: StatusCodes.Status500InternalServerError);
             }
 
-            string passwordHash = _passwordHasher.HashPassword(new UserRow(), request.Password);
-            User user = new User { Username = username, PasswordHash = passwordHash, RoleId = request.RoleId!.Value };
-            _db.Users.Add(user);
-
-            try
-            {
-                await _db.SaveChangesAsync();
-            }
-            catch (DbUpdateException exception) when (DatabaseErrors.GetErrorNumber(exception) == DatabaseErrors.DuplicateKey)
-            {
-                return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
-            }
-            AdminUserDto? created = await _userService.FindUserAsync(user.UserId);
-            return CreatedAtAction(nameof(GetById), new { id = user.UserId }, created);
-
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         [HttpPut("{id:int}")]
         public async Task<ActionResult<AdminUserDto>> Update(UpdateUserRequest request, [FromRoute] int id)
         {
-            User? user = await _db.Users.FindAsync(id);
-            if (user is null)
-            {
-                return Problem(title: "User not found.", statusCode: StatusCodes.Status404NotFound);
-            }
-            string username = request.Username.Trim();
-            if (await _db.Users.AnyAsync(other => other.Username == username && other.UserId != id))
-            {
-                return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
-            }
-            int roleId = request.RoleId!.Value;
-            bool roleIdExist = await _db.Roles.AnyAsync(role => role.RoleId == roleId);
-            if (!roleIdExist)
-            {
-                ModelState.AddModelError(nameof(UpdateUserRequest.RoleId), "Choose a role that exists.");
-                return ValidationProblem(ModelState);
-            }
-            user.Username = username;
-            user.RoleId = roleId;
-            try
-            {
-                await _db.SaveChangesAsync();
-            }
-            catch (DbUpdateException exception) when (DatabaseErrors.GetErrorNumber(exception) == DatabaseErrors.DuplicateKey)
-            {
-                return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
-            }
-            return Ok(await _userService.FindUserAsync(id)) ;
+            // Ask the service to update the user and return the operation status
+            UserOperationStatus status = await _userService.UpdateUserAsync(id, request);
 
+            // If the update failed, convert the operation status into an HTTP response
+            if (status != UserOperationStatus.Success)
+            {
+                return MapStatusToResponse(status);
+            }
 
+            // Retrieve the updated user as an AdminUserDto
+            AdminUserDto? updated = await _userService.FindUserAsync(id);
+
+            // Handle the unlikely case where the user cannot be retrieved after updating
+            if (updated == null)
+            {
+                return Problem(
+                    title: "The user was updated, but could not be retrieved.",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
+
+            // Return HTTP 200 OK with the updated user information
+            return Ok(updated);
+            
         }
 
         [HttpPost("{id:int}/archive")]
@@ -173,6 +130,22 @@ namespace AlmostNewOutpost.Api.Controllers.Admin
                 default:
                     return Problem(title: "Something went wrong.",
                         statusCode: StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        private ActionResult MapStatusToResponse(UserOperationStatus status)
+        {
+            switch (status)
+            {
+                case UserOperationStatus.UsernameTaken:
+                    return Problem(title: "That username is already taken.", statusCode: StatusCodes.Status409Conflict);
+                case UserOperationStatus.RoleNotFound:
+                    ModelState.AddModelError(nameof(CreateUserRequest.RoleId), "Choose a role that exists.");
+                    return ValidationProblem(ModelState);
+                case UserOperationStatus.NotFound:
+                    return Problem(title: "User not found.", statusCode: StatusCodes.Status404NotFound);
+                default:
+                    return Problem(title: "Something went wrong.", statusCode: StatusCodes.Status500InternalServerError);
             }
         }
     }
