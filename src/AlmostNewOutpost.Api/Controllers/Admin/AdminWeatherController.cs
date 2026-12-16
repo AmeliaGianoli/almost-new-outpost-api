@@ -44,4 +44,9 @@ public class AdminWeatherController : ControllerBase
         _weatherState.ClearOverride();
         return NoContent();
     }
+
+    int a = 5;
+    int b = 10;
+    int sum
+
 }
