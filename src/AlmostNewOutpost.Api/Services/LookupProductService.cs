@@ -6,7 +6,7 @@ using AlmostNewOutpost.Api.Repositories;
 namespace AlmostNewOutpost.Api.Services;
 
 
-    public class LookupProductService:ILookupProductService
+    public class LookupProductService : ILookupProductService
     {
     private readonly ILookupProductRepository _products;
     public LookupProductService(ILookupProductRepository productId)
@@ -15,10 +15,8 @@ namespace AlmostNewOutpost.Api.Services;
     }
     public async Task<LookupProductDto?> LookupByIdAsync(int productId)
     {
-        LookupProductDto? product = await _products.LookupByIdAsync(productId);
-     
+       return await _products.LookupByIdAsync(productId);
 
-        return product;
     }
 
 
