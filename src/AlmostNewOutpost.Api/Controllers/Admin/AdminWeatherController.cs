@@ -47,6 +47,6 @@ public class AdminWeatherController : ControllerBase
 
     int a = 5;
     int b = 10;
-    int sum
+    int sum;
 
 }
